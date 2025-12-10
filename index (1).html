@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Little Alchemy Style Lab</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #05070f;
+      --card: #101321;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79,140,255,0.2);
+      --border: #262c46;
+      --text: #f5f7ff;
+      --muted: #9aa3c0;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 18px 40px rgba(0,0,0,0.7);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #202958 0, #050610 55%, #010208 100%);
+      font-family: var(--font-main);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 840px;
+      background: linear-gradient(145deg, rgba(8,10,22,0.98), rgba(5,7,15,0.97));
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(111,140,255,0.25);
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .title-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 10%, #ffe9a9, #ff7b5f);
+      box-shadow: 0 0 18px rgba(255,200,120,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    header span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(79,140,255,0.6);
+      background: rgba(79,140,255,0.12);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+    .card {
+      background: radial-gradient(circle at top, rgba(45,58,112,0.55), rgba(7,9,18,0.96));
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 10px 12px 11px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.75);
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .card p {
+      margin: 0 0 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    label {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    select {
+      min-width: 120px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(7,9,18,0.96);
+      color: var(--text);
+      font-size: 12px;
+    }
+    .btn {
+      border-radius: 999px;
+      padding: 5px 13px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background 0.2s, border-color 0.2s;
+      user-select: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #7f9dff);
+      border-color: rgba(185,203,255,0.6);
+      box-shadow: 0 8px 18px rgba(87,137,255,0.55);
+      font-weight: 600;
+    }
+    .btn-ghost {
+      background: rgba(10,13,26,0.96);
+      border-color: rgba(59,74,118,0.9);
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.7);
+    }
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    #resultName {
+      font-size: 16px;
+      margin: 4px 0 0;
+    }
+    #resultMeta {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+    #comboKey {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    #log {
+      margin-top: 6px;
+      padding: 6px 7px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(52,66,122,0.9);
+      background: rgba(3,5,15,0.96);
+      font-size: 11px;
+      max-height: 170px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    #comboList {
+      margin-top: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(5,7,16,0.96);
+      padding: 6px 7px;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+      color: var(--muted);
+    }
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details summary::before {
+      content: "▶";
+      font-size: 9px;
+      opacity: 0.7;
+      transition: transform 0.15s ease-out;
+    }
+    details[open] summary::before {
+      transform: rotate(90deg);
+    }
+    @media (max-width: 780px) {
+      main { grid-template-columns: minmax(0,1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-block">
+        <div class="title-icon">⚗️</div>
+        <div>
+          <h1>Little Alchemy Lab</h1>
+          <span>Start from air / earth / fire / water · Combine and see what appears</span>
+        </div>
+      </div>
+      <div>
+        <span class="badge" id="badgeStats">… combos loaded</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Combine</h2>
+        <p>Pick 2–4 elements. The engine sorts them, looks into the combo book and shows the result.</p>
+
+        <div class="row">
+          <label for="slot1">Element 1</label>
+          <select id="slot1"></select>
+        </div>
+        <div class="row">
+          <label for="slot2">Element 2</label>
+          <select id="slot2"></select>
+        </div>
+        <div class="row">
+          <label for="slot3">Element 3</label>
+          <select id="slot3"></select>
+        </div>
+        <div class="row">
+          <label for="slot4">Element 4</label>
+          <select id="slot4"></select>
+        </div>
+
+        <div class="row" style="margin-top:4px;">
+          <button id="btnCombine" class="btn btn-primary">Combine</button>
+          <button id="btnRandom" class="btn btn-ghost">Random known combo</button>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div id="resultName">No combination yet.</div>
+          <div id="resultMeta"></div>
+          <div id="comboKey"></div>
+        </div>
+
+        <div id="log"></div>
+      </section>
+
+      <section class="card">
+        <h2>Combo Book</h2>
+        <p>The list below is loaded from a separate <code>combos.js</code> file so you can swap datasets easily.</p>
+        <details id="detailsList">
+          <summary>Show all combinations</summary>
+          <div id="comboList">(loading…)</div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script src="combos.js"></script>
+  <script>
+    // Expecting the following globals from combos.js:
+    //   ALL_ELEMENTS: string[]
+    //   COMBO_RULES: { [sortedKey: string]: { result: string, tier: string, hint?: string } }
+
+    function sortedKey(elems) {
+      return elems.slice().sort().join("+");
+    }
+
+    function fillSelect(select, elements) {
+      select.innerHTML = "";
+      const emptyOpt = document.createElement("option");
+      emptyOpt.value = "";
+      emptyOpt.textContent = "— none —";
+      select.appendChild(emptyOpt);
+
+      for (const el of elements) {
+        const opt = document.createElement("option");
+        opt.value = el;
+        opt.textContent = el;
+        select.appendChild(opt);
+      }
+    }
+
+    function initUI() {
+      const elements = (window.ALL_ELEMENTS || []).slice();
+      const baseFirst = ["air", "earth", "fire", "water"];
+      elements.sort((a, b) => {
+        const ia = baseFirst.indexOf(a);
+        const ib = baseFirst.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+
+      const slotIds = ["slot1", "slot2", "slot3", "slot4"];
+      for (const id of slotIds) {
+        const select = document.getElementById(id);
+        fillSelect(select, elements);
+      }
+
+      // Default to the 4 starters
+      document.getElementById("slot1").value = "air";
+      document.getElementById("slot2").value = "earth";
+      document.getElementById("slot3").value = "";
+      document.getElementById("slot4").value = "";
+
+      const badge = document.getElementById("badgeStats");
+      const comboCount = Object.keys(window.COMBO_RULES || {}).length;
+      badge.textContent = comboCount + " combos in book";
+
+      const listDiv = document.getElementById("comboList");
+      const lines = [];
+      const entries = Object.entries(window.COMBO_RULES || {}).sort(([a], [b]) => a.localeCompare(b));
+      for (const [key, rule] of entries) {
+        const niceKey = key.split("+").join(" + ");
+        let line = niceKey + "  →  " + rule.result;
+        if (rule.tier) line += " [" + rule.tier + "]";
+        if (rule.hint) line += "  — " + rule.hint;
+        lines.push(line);
+      }
+      listDiv.textContent = lines.join("\n");
+
+      const log = document.getElementById("log");
+      log.textContent = "Tips:\n- Start with only the 4 basics.\n- Once you like your dataset, you can plug it into any game/system.\n";
+    }
+
+    function getSelectedElements() {
+      const ids = ["slot1", "slot2", "slot3", "slot4"];
+      const elems = [];
+      for (const id of ids) {
+        const v = document.getElementById(id).value;
+        if (v) elems.push(v);
+      }
+      return elems;
+    }
+
+    function combine() {
+      const elems = getSelectedElements();
+      const resultName = document.getElementById("resultName");
+      const resultMeta = document.getElementById("resultMeta");
+      const comboKey = document.getElementById("comboKey");
+      const log = document.getElementById("log");
+
+      if (elems.length < 2) {
+        resultName.textContent = "Pick at least 2 elements.";
+        resultMeta.textContent = "";
+        comboKey.textContent = "";
+        return;
+      }
+
+      const key = sortedKey(elems);
+      const rule = (window.COMBO_RULES || {})[key];
+
+      if (!rule) {
+        resultName.textContent = "No known result.";
+        resultMeta.textContent = "This combination is not in the current dataset.";
+        comboKey.textContent = "Key: " + key;
+        log.textContent += "\\nUnknown: " + key;
+        log.scrollTop = log.scrollHeight;
+        return;
+      }
+
+      resultName.textContent = rule.result;
+      resultMeta.textContent = (rule.tier ? ("Tier: " + rule.tier) : "") + (rule.hint ? (" · " + rule.hint) : "");
+      comboKey.textContent = "Key: " + key;
+
+      log.textContent += "\\n" + key + "  →  " + rule.result;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function pickRandomCombo() {
+      const entries = Object.entries(window.COMBO_RULES || {});
+      if (!entries.length) return;
+      const [key, rule] = entries[Math.floor(Math.random() * entries.length)];
+      const elems = key.split("+");
+
+      const ids = ["slot1", "slot2", "slot3", "slot4"];
+      ids.forEach((id, index) => {
+        document.getElementById(id).value = elems[index] || "";
+      });
+
+      combine();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initUI();
+      document.getElementById("btnCombine").addEventListener("click", combine);
+      document.getElementById("btnRandom").addEventListener("click", pickRandomCombo);
+    });
+  </script>
+</body>
+</html>
